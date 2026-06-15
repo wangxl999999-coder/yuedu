@@ -1,0 +1,320 @@
+@use '@/styles/variables.scss' as *;
+
+.homePage {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: 40rpx;
+}
+
+.headerSection {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  padding: $spacing-lg $page-padding 80rpx;
+  position: relative;
+}
+
+.greeting {
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: $spacing-xs;
+}
+
+.userName {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+  margin-bottom: $spacing-lg;
+}
+
+.statsRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.statCard {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin: 0 $spacing-xs;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.statCard:first-child {
+  margin-left: 0;
+}
+
+.statCard:last-child {
+  margin-right: 0;
+}
+
+.statValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+}
+
+.statLabel {
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: $spacing-xs;
+}
+
+.contentSection {
+  padding: 0 $page-padding;
+  margin-top: -48rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.progressCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+}
+
+.progressTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.progressBadge {
+  font-size: $font-size-xs;
+  color: $color-secondary;
+  background: rgba(46, 196, 182, 0.1);
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+}
+
+.bookInfo {
+  display: flex;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+}
+
+.bookEmoji {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-md;
+  background: rgba(255, 107, 53, 0.1);
+  @include flex-center;
+  font-size: 40rpx;
+  margin-right: $spacing-lg;
+  flex-shrink: 0;
+}
+
+.bookDetail {
+  flex: 1;
+  min-width: 0;
+}
+
+.bookTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.bookPages {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.progressPercent {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  flex-shrink: 0;
+}
+
+.progressBar {
+  height: 16rpx;
+  background: $color-progress-bg;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $color-secondary 0%, $color-secondary-light 100%);
+  border-radius: $radius-round;
+  transition: width $transition-base;
+}
+
+.checkinCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.checkinHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+}
+
+.checkinTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.todayStatus {
+  font-size: $font-size-sm;
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+}
+
+.todayDone {
+  color: $color-success;
+  background: rgba(46, 196, 182, 0.1);
+}
+
+.todayPending {
+  color: $color-primary;
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.goalSection {
+  margin-bottom: $spacing-lg;
+}
+
+.goalItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md 0;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.goalItem:last-child {
+  border-bottom: none;
+}
+
+.goalLeft {
+  flex: 1;
+}
+
+.goalName {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.goalProgress {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.goalBar {
+  width: 160rpx;
+  height: 12rpx;
+  background: $color-progress-bg;
+  border-radius: $radius-round;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.goalFill {
+  height: 100%;
+  border-radius: $radius-round;
+  transition: width $transition-base;
+}
+
+.goalFillWeekly {
+  background: $color-primary;
+}
+
+.goalFillMonthly {
+  background: $color-secondary;
+}
+
+.quickActions {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.quickActionsTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-lg;
+}
+
+.actionGrid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -12rpx;
+}
+
+.actionItem {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $spacing-sm;
+}
+
+.actionIcon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-lg;
+  @include flex-center;
+  font-size: 40rpx;
+  margin-bottom: $spacing-sm;
+}
+
+.actionIcon1 { background: rgba(255, 107, 53, 0.1); }
+.actionIcon2 { background: rgba(46, 196, 182, 0.1); }
+.actionIcon3 { background: rgba(251, 191, 36, 0.1); }
+.actionIcon4 { background: rgba(96, 165, 250, 0.1); }
+
+.actionText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.checkinBtnWrap {
+  padding: 0 $page-padding;
+  margin-top: $spacing-lg;
+}
+
+.checkinBtn {
+  width: 100%;
+  height: $button-height-lg;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  color: $color-text-white;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  @include button-reset;
+  box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.3);
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.checkinBtnDisabled {
+  background: $color-text-disabled;
+  box-shadow: none;
+}

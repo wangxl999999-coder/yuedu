@@ -1,0 +1,133 @@
+@use '@/styles/variables.scss' as *;
+
+.loginPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 $page-padding;
+  background: $color-bg-gradient;
+}
+
+.logoSection {
+  margin-top: 160rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logoIcon {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: $radius-xl;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  @include flex-center;
+  margin-bottom: $spacing-lg;
+  box-shadow: 0 8rpx 32rpx rgba(255, 107, 53, 0.3);
+}
+
+.logoEmoji {
+  font-size: 72rpx;
+}
+
+.appName {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.appDesc {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  text-align: center;
+  line-height: $line-height-loose;
+}
+
+.featuresSection {
+  margin-top: 80rpx;
+  width: 100%;
+}
+
+.featureItem {
+  display: flex;
+  align-items: center;
+  padding: $spacing-lg;
+  background: $color-bg-card;
+  border-radius: $radius-md;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.featureIcon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: $radius-md;
+  @include flex-center;
+  margin-right: $spacing-lg;
+  font-size: 36rpx;
+  flex-shrink: 0;
+}
+
+.featureIconOrange {
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.featureIconGreen {
+  background: rgba(46, 196, 182, 0.1);
+}
+
+.featureIconYellow {
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.featureInfo {
+  flex: 1;
+}
+
+.featureTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-xs;
+}
+
+.featureDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.loginSection {
+  margin-top: auto;
+  padding-bottom: 120rpx;
+  width: 100%;
+}
+
+.wxLoginBtn {
+  width: 100%;
+  height: $button-height-lg;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  color: $color-text-white;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  @include button-reset;
+  margin-bottom: $spacing-lg;
+  box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.3);
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.agreement {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+  line-height: $line-height-loose;
+}
+
+.agreementLink {
+  color: $color-primary;
+}

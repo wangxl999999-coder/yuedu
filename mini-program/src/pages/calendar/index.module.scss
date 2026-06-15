@@ -1,0 +1,250 @@
+@use '@/styles/variables.scss' as *;
+
+.calendarPage {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding: $spacing-md $page-padding;
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.monthBtn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  background: $color-bg-hover;
+  @include flex-center;
+  font-size: $font-size-lg;
+  color: $color-text-secondary;
+  @include button-reset;
+
+  &:active {
+    background: $color-border;
+  }
+}
+
+.monthTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.statsBar {
+  display: flex;
+  justify-content: space-around;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.statsItem {
+  text-align: center;
+}
+
+.statsValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.statsLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.calendarCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.weekHeader {
+  display: flex;
+  margin-bottom: $spacing-md;
+}
+
+.weekDay {
+  flex: 1;
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  font-weight: $font-weight-medium;
+}
+
+.daysGrid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dayCell {
+  width: calc(100% / 7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8rpx 0;
+  margin-bottom: $spacing-sm;
+}
+
+.dayInner {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  @include flex-center;
+  flex-direction: column;
+  position: relative;
+}
+
+.dayEmpty {
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.dayNumber {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.dayChecked {
+  background: $color-checkin-done;
+  .dayNumber {
+    color: $color-text-white;
+  }
+}
+
+.dayMissed {
+  background: rgba(248, 113, 113, 0.15);
+  .dayNumber {
+    color: $color-error;
+  }
+}
+
+.dayToday {
+  border: 2rpx solid $color-checkin-today;
+  .dayNumber {
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.dayMakeup {
+  background: rgba(251, 191, 36, 0.2);
+  .dayNumber {
+    color: $color-badge-gold;
+  }
+}
+
+.dayFuture {
+  .dayNumber {
+    color: $color-text-disabled;
+  }
+}
+
+.dayDot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: $radius-round;
+  background: $color-text-white;
+  margin-top: 4rpx;
+}
+
+.dayDotMakeup {
+  background: $color-badge-gold;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: $spacing-xl;
+  margin-top: $spacing-lg;
+  padding-top: $spacing-lg;
+  border-top: 1rpx solid $color-divider;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.legendDot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: $radius-round;
+}
+
+.legendDotDone { background: $color-checkin-done; }
+.legendDotMissed { background: rgba(248, 113, 113, 0.3); }
+.legendDotMakeup { background: $color-checkin-makeup; }
+.legendDotToday { border: 2rpx solid $color-checkin-today; }
+
+.legendText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.makeupSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.makeupTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.makeupDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+  margin-bottom: $spacing-lg;
+}
+
+.makeupCost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-md;
+  background: rgba(251, 191, 36, 0.1);
+  border-radius: $radius-md;
+  margin-bottom: $spacing-lg;
+}
+
+.makeupCostText {
+  font-size: $font-size-md;
+  color: $color-badge-gold;
+  font-weight: $font-weight-semibold;
+}
+
+.makeupBtn {
+  width: 100%;
+  height: $button-height-md;
+  background: rgba(251, 191, 36, 0.15);
+  color: $color-badge-gold;
+  border-radius: $radius-button;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  @include button-reset;
+
+  &:active {
+    opacity: 0.9;
+  }
+}

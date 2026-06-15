@@ -1,0 +1,239 @@
+@use '@/styles/variables.scss' as *;
+
+.profilePage {
+  min-height: 100vh;
+  background: $color-bg-page;
+}
+
+.profileHeader {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  padding: $spacing-xl $page-padding;
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $radius-round;
+  background: rgba(255, 255, 255, 0.3);
+  @include flex-center;
+  font-size: 56rpx;
+  margin-right: $spacing-lg;
+  flex-shrink: 0;
+  border: 4rpx solid rgba(255, 255, 255, 0.5);
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.nickName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+  margin-bottom: $spacing-xs;
+}
+
+.levelTag {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: $radius-round;
+  padding: 4rpx 16rpx;
+  font-size: $font-size-xs;
+  color: $color-text-white;
+}
+
+.levelSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin: -32rpx $page-padding $spacing-md;
+  position: relative;
+  z-index: 1;
+}
+
+.levelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+}
+
+.levelName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.levelExp {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.levelBar {
+  height: 20rpx;
+  background: $color-progress-bg;
+  border-radius: $radius-round;
+  overflow: hidden;
+  margin-bottom: $spacing-md;
+}
+
+.levelFill {
+  height: 100%;
+  background: linear-gradient(90deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-round;
+  transition: width $transition-base;
+}
+
+.pointsRow {
+  display: flex;
+  justify-content: space-around;
+}
+
+.pointsItem {
+  text-align: center;
+}
+
+.pointsValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-points;
+}
+
+.pointsLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.badgeSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin: 0 $page-padding $spacing-md;
+}
+
+.badgeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+}
+
+.badgeTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.badgeMore {
+  font-size: $font-size-sm;
+  color: $color-primary;
+}
+
+.badgeGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+}
+
+.badgeItem {
+  width: calc(25% - 18rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.badgeIcon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-lg;
+  background: $color-bg-hover;
+  @include flex-center;
+  font-size: 40rpx;
+  margin-bottom: $spacing-sm;
+}
+
+.badgeIconEarned {
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.badgeIconLocked {
+  opacity: 0.4;
+}
+
+.badgeName {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  text-align: center;
+  @include text-ellipsis-multi(1);
+}
+
+.badgeNameLocked {
+  color: $color-text-disabled;
+}
+
+.menuSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  margin: 0 $page-padding $spacing-md;
+  overflow: hidden;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-lg;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: $color-bg-hover;
+  }
+}
+
+.menuLeft {
+  display: flex;
+  align-items: center;
+}
+
+.menuIcon {
+  font-size: 36rpx;
+  margin-right: $spacing-md;
+}
+
+.menuText {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.menuArrow {
+  font-size: $font-size-sm;
+  color: $color-text-disabled;
+}
+
+.logoutBtn {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  margin: 0 $page-padding $spacing-xl;
+  padding: $spacing-lg;
+  text-align: center;
+  font-size: $font-size-md;
+  color: $color-error;
+  font-weight: $font-weight-medium;
+
+  &:active {
+    background: $color-bg-hover;
+  }
+}

@@ -1,0 +1,49 @@
+// ============================================
+// 主题配色变量 - 阅读打卡小程序
+// ============================================
+
+// 品牌主题色：温暖橙色系，激励学生坚持阅读
+$color-primary: #FF6B35;
+$color-primary-light: #FF8F5E;
+$color-primary-dark: #E55A2B;
+
+// 辅助色：清新绿色，表示完成/成功
+$color-secondary: #2EC4B6;
+$color-secondary-light: #4FD1C5;
+$color-secondary-dark: #25A99D;
+
+// 功能色
+$color-success: #2EC4B6;
+$color-warning: #FBBF24;
+$color-error: #F87171;
+$color-info: #60A5FA;
+
+// 背景色
+$color-bg-page: #F7F8FC;
+$color-bg-card: #ffffff;
+$color-bg-hover: #F1F3F8;
+$color-bg-gradient: linear-gradient(180deg, #FFF5EE 0%, #F7F8FC 100%);
+
+// 文本色
+$color-text-primary: #1A1A2E;
+$color-text-secondary: #4A5568;
+$color-text-tertiary: #94A3B8;
+$color-text-disabled: #CBD5E1;
+$color-text-white: #ffffff;
+
+// 边框色
+$color-border: #E8ECF1;
+$color-divider: #F1F3F8;
+
+// 业务相关色
+$color-checkin-done: #2EC4B6;
+$color-checkin-missed: #F87171;
+$color-checkin-today: #FF6B35;
+$color-checkin-makeup: #FBBF24;
+$color-badge-gold: #F59E0B;
+$color-badge-silver: #94A3B8;
+$color-badge-bronze: #D97706;
+$color-points: #F59E0B;
+$color-streak: #FF6B35;
+$color-progress-bg: #E8ECF1;
+$color-progress-fill: #2EC4B6;
