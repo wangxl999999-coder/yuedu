@@ -1,10 +1,8 @@
-const { getDb } = require('../database');
-const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+const { queryAll, queryOne, runSql } = require('../database');
 
 function getGoals(req, res) {
   try {
-    const db = getDb();
-    const goals = db.prepare('SELECT rg.*, b.name as badge_name, b.icon as badge_icon FROM reading_goals rg LEFT JOIN badges b ON rg.badge_id = b.id WHERE rg.is_active = 1 ORDER BY rg.type').all();
+    const goals = queryAll('SELECT rg.*, b.name as badge_name, b.icon as badge_icon FROM reading_goals rg LEFT JOIN badges b ON rg.badge_id = b.id WHERE rg.is_active = 1 ORDER BY rg.type');
     res.json({ code: 0, data: goals });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -18,12 +16,12 @@ function createGoal(req, res) {
       return res.json({ code: 400, message: '请填写必要信息' });
     }
 
-    const db = getDb();
-    const result = db.prepare(
-      'INSERT INTO reading_goals (type, target_count, target_duration, points_reward, badge_id) VALUES (?, ?, ?, ?, ?)'
-    ).run(type, targetCount, targetDuration || 0, pointsReward || 0, badgeId || null);
+    const result = runSql(
+      'INSERT INTO reading_goals (type, target_count, target_duration, points_reward, badge_id) VALUES (?, ?, ?, ?, ?)',
+      [type, targetCount, targetDuration || 0, pointsReward || 0, badgeId || null]
+    );
 
-    const goal = db.prepare('SELECT rg.*, b.name as badge_name FROM reading_goals rg LEFT JOIN badges b ON rg.badge_id = b.id WHERE rg.id = ?').get(result.lastInsertRowid);
+    const goal = queryOne('SELECT rg.*, b.name as badge_name FROM reading_goals rg LEFT JOIN badges b ON rg.badge_id = b.id WHERE rg.id = ?', [result.lastInsertRowid]);
     res.json({ code: 0, data: goal });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -34,7 +32,6 @@ function updateGoal(req, res) {
   try {
     const { id } = req.params;
     const { type, targetCount, targetDuration, pointsReward, badgeId, isActive } = req.body;
-    const db = getDb();
 
     const updates = [];
     const values = [];
@@ -48,9 +45,9 @@ function updateGoal(req, res) {
     if (updates.length === 0) return res.json({ code: 400, message: '没有更新内容' });
 
     values.push(id);
-    db.prepare(`UPDATE reading_goals SET ${updates.join(', ')} WHERE id = ?`).run(...values);
+    runSql(`UPDATE reading_goals SET ${updates.join(', ')} WHERE id = ?`, values);
 
-    const goal = db.prepare('SELECT rg.*, b.name as badge_name FROM reading_goals rg LEFT JOIN badges b ON rg.badge_id = b.id WHERE rg.id = ?').get(id);
+    const goal = queryOne('SELECT rg.*, b.name as badge_name FROM reading_goals rg LEFT JOIN badges b ON rg.badge_id = b.id WHERE rg.id = ?', [id]);
     res.json({ code: 0, data: goal });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -59,8 +56,7 @@ function updateGoal(req, res) {
 
 function deleteGoal(req, res) {
   try {
-    const db = getDb();
-    db.prepare('UPDATE reading_goals SET is_active = 0 WHERE id = ?').run(req.params.id);
+    runSql('UPDATE reading_goals SET is_active = 0 WHERE id = ?', [req.params.id]);
     res.json({ code: 0, message: '删除成功' });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -69,8 +65,7 @@ function deleteGoal(req, res) {
 
 function getBadges(req, res) {
   try {
-    const db = getDb();
-    const badges = db.prepare('SELECT * FROM badges ORDER BY category, condition_value').all();
+    const badges = queryAll('SELECT * FROM badges ORDER BY category, condition_value');
     res.json({ code: 0, data: badges });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -84,12 +79,12 @@ function createBadge(req, res) {
       return res.json({ code: 400, message: '请填写必要信息' });
     }
 
-    const db = getDb();
-    const result = db.prepare(
-      'INSERT INTO badges (name, icon, description, category, condition_type, condition_value, points_reward) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    ).run(name, icon, description || '', category || 'achievement', conditionType, conditionValue, pointsReward || 0);
+    const result = runSql(
+      'INSERT INTO badges (name, icon, description, category, condition_type, condition_value, points_reward) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [name, icon, description || '', category || 'achievement', conditionType, conditionValue, pointsReward || 0]
+    );
 
-    const badge = db.prepare('SELECT * FROM badges WHERE id = ?').get(result.lastInsertRowid);
+    const badge = queryOne('SELECT * FROM badges WHERE id = ?', [result.lastInsertRowid]);
     res.json({ code: 0, data: badge });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -100,13 +95,23 @@ function updateBadge(req, res) {
   try {
     const { id } = req.params;
     const { name, icon, description, category, conditionType, conditionValue, pointsReward } = req.body;
-    const db = getDb();
 
-    db.prepare(
-      'UPDATE badges SET name=COALESCE(?,name), icon=COALESCE(?,icon), description=COALESCE(?,description), category=COALESCE(?,category), condition_type=COALESCE(?,condition_type), condition_value=COALESCE(?,condition_value), points_reward=COALESCE(?,points_reward) WHERE id = ?'
-    ).run(name || null, icon || null, description || null, category || null, conditionType || null, conditionValue || null, pointsReward !== undefined ? pointsReward : null, id);
+    const updates = [];
+    const values = [];
+    if (name) { updates.push('name = ?'); values.push(name); }
+    if (icon) { updates.push('icon = ?'); values.push(icon); }
+    if (description !== undefined) { updates.push('description = ?'); values.push(description); }
+    if (category) { updates.push('category = ?'); values.push(category); }
+    if (conditionType) { updates.push('condition_type = ?'); values.push(conditionType); }
+    if (conditionValue !== undefined) { updates.push('condition_value = ?'); values.push(conditionValue); }
+    if (pointsReward !== undefined) { updates.push('points_reward = ?'); values.push(pointsReward); }
 
-    const badge = db.prepare('SELECT * FROM badges WHERE id = ?').get(id);
+    if (updates.length === 0) return res.json({ code: 400, message: '没有更新内容' });
+
+    values.push(id);
+    runSql(`UPDATE badges SET ${updates.join(', ')} WHERE id = ?`, values);
+
+    const badge = queryOne('SELECT * FROM badges WHERE id = ?', [id]);
     res.json({ code: 0, data: badge });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -115,21 +120,20 @@ function updateBadge(req, res) {
 
 function getAdminStats(req, res) {
   try {
-    const db = getDb();
-    const totalUsers = db.prepare('SELECT COUNT(*) as cnt FROM users').get().cnt;
-    const totalCheckins = db.prepare('SELECT COUNT(*) as cnt FROM checkins').get().cnt;
-    const totalBooks = db.prepare('SELECT COUNT(*) as cnt FROM books').get().cnt;
-    const totalClasses = db.prepare('SELECT COUNT(*) as cnt FROM classes').get().cnt;
-    const todayCheckins = db.prepare("SELECT COUNT(*) as cnt FROM checkins WHERE checkin_date = date('now')").get().cnt;
+    const totalUsers = queryOne('SELECT COUNT(*) as cnt FROM users').cnt;
+    const totalCheckins = queryOne('SELECT COUNT(*) as cnt FROM checkins').cnt;
+    const totalBooks = queryOne('SELECT COUNT(*) as cnt FROM books').cnt;
+    const totalClasses = queryOne('SELECT COUNT(*) as cnt FROM classes').cnt;
+    const todayCheckins = queryOne("SELECT COUNT(*) as cnt FROM checkins WHERE checkin_date = date('now')").cnt;
 
-    const recentCheckins = db.prepare(`
+    const recentCheckins = queryAll(`
       SELECT c.*, u.nickname, u.avatar_url, b.title as book_title
       FROM checkins c
       JOIN users u ON c.user_id = u.id
       LEFT JOIN books b ON c.book_id = b.id
       ORDER BY c.created_at DESC
       LIMIT 20
-    `).all();
+    `);
 
     res.json({
       code: 0,
@@ -142,7 +146,6 @@ function getAdminStats(req, res) {
 
 function getAllUsers(req, res) {
   try {
-    const db = getDb();
     const { page = 1, pageSize = 20, role, keyword } = req.query;
     const offset = (parseInt(page) - 1) * parseInt(pageSize);
 
@@ -152,11 +155,11 @@ function getAllUsers(req, res) {
     if (role) { sql += ' AND role = ?'; params.push(role); }
     if (keyword) { sql += ' AND (nickname LIKE ? OR phone LIKE ?)'; params.push(`%${keyword}%`, `%${keyword}%`); }
 
-    const total = db.prepare(`SELECT COUNT(*) as cnt FROM (${sql})`).get(...params).cnt;
+    const total = queryOne(`SELECT COUNT(*) as cnt FROM (${sql})`, params).cnt;
     sql += ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
     params.push(parseInt(pageSize), offset);
 
-    const users = db.prepare(sql).all(...params);
+    const users = queryAll(sql, params);
     res.json({ code: 0, data: { list: users, total, page: parseInt(page), pageSize: parseInt(pageSize) } });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -165,8 +168,7 @@ function getAllUsers(req, res) {
 
 function getAllHomework(req, res) {
   try {
-    const db = getDb();
-    const { page = 1, pageSize = 20, classId, status } = req.query;
+    const { page = 1, pageSize = 20, classId } = req.query;
     const offset = (parseInt(page) - 1) * parseInt(pageSize);
 
     let sql = `
@@ -185,7 +187,7 @@ function getAllHomework(req, res) {
     sql += ' ORDER BY h.created_at DESC LIMIT ? OFFSET ?';
     params.push(parseInt(pageSize), offset);
 
-    const list = db.prepare(sql).all(...params);
+    const list = queryAll(sql, params);
     res.json({ code: 0, data: { list, page: parseInt(page), pageSize: parseInt(pageSize) } });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -196,19 +198,19 @@ function adminReviewSubmission(req, res) {
   try {
     const { submissionId } = req.params;
     const { teacherComment, pointsReward } = req.body;
-    const db = getDb();
 
-    db.prepare(
-      "UPDATE homework_submissions SET teacher_comment = ?, teacher_id = ?, status = 'reviewed', reviewed_at = datetime('now') WHERE id = ?"
-    ).run(teacherComment || '', req.user.id, submissionId);
+    runSql(
+      "UPDATE homework_submissions SET teacher_comment = ?, teacher_id = ?, status = 'reviewed', reviewed_at = datetime('now') WHERE id = ?",
+      [teacherComment || '', req.user.id, submissionId]
+    );
 
     if (pointsReward && pointsReward > 0) {
-      const submission = db.prepare('SELECT * FROM homework_submissions WHERE id = ?').get(submissionId);
+      const submission = queryOne('SELECT * FROM homework_submissions WHERE id = ?', [submissionId]);
       if (submission) {
-        db.prepare('UPDATE users SET points = points + ?, experience = experience + ? WHERE id = ?')
-          .run(pointsReward, pointsReward, submission.student_id);
-        db.prepare('INSERT INTO point_records (user_id, type, amount, reason) VALUES (?, \'earn\', ?, \'作业奖励\')')
-          .run(submission.student_id, pointsReward);
+        runSql('UPDATE users SET points = points + ?, experience = experience + ? WHERE id = ?',
+          [pointsReward, pointsReward, submission.student_id]);
+        runSql("INSERT INTO point_records (user_id, type, amount, reason) VALUES (?, 'earn', ?, '作业奖励')",
+          [submission.student_id, pointsReward]);
       }
     }
 
@@ -220,18 +222,19 @@ function adminReviewSubmission(req, res) {
 
 function getNotifications(req, res) {
   try {
-    const db = getDb();
-    const user = db.prepare('SELECT class_id FROM users WHERE id = ?').get(req.user.id);
+    const user = queryOne('SELECT class_id FROM users WHERE id = ?', [req.user.id]);
 
     let notifications = [];
     if (user && user.class_id) {
-      notifications = db.prepare(
-        'SELECT * FROM notifications WHERE (user_id = ? OR class_id = ?) ORDER BY created_at DESC LIMIT 50'
-      ).all(req.user.id, user.class_id);
+      notifications = queryAll(
+        'SELECT * FROM notifications WHERE (user_id = ? OR class_id = ?) ORDER BY created_at DESC LIMIT 50',
+        [req.user.id, user.class_id]
+      );
     } else {
-      notifications = db.prepare(
-        'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50'
-      ).all(req.user.id);
+      notifications = queryAll(
+        'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50',
+        [req.user.id]
+      );
     }
 
     res.json({ code: 0, data: notifications });

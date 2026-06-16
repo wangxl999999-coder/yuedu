@@ -1,4 +1,4 @@
-const { getDb } = require('../database');
+const { getDb, queryAll, queryOne, runSql } = require('../database');
 const { generateToken } = require('../middleware/auth');
 
 const WX_APPID = process.env.WX_APPID || 'wx_mock_appid';
@@ -25,15 +25,18 @@ function login(req, res) {
         return res.json({ code: 400, message: '微信登录失败' });
       }
 
-      const db = getDb();
-      let user = db.prepare('SELECT * FROM users WHERE openid = ?').get(wxResult.openid);
+      let user = queryOne('SELECT * FROM users WHERE openid = ?', [wxResult.openid]);
 
       if (!user) {
-        const insert = db.prepare(
-          'INSERT INTO users (openid, nickname, avatar_url, role) VALUES (?, ?, ?, ?)'
+        runSql(
+          'INSERT INTO users (openid, nickname, avatar_url, role) VALUES (?, ?, ?, ?)',
+          [wxResult.openid, '新用户', '', 'student']
         );
-        const result = insert.run(wxResult.openid, '新用户', '', 'student');
-        user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
+        user = queryOne('SELECT * FROM users WHERE openid = ?', [wxResult.openid]);
+      }
+
+      if (!user) {
+        return res.json({ code: 500, message: '用户创建失败' });
       }
 
       const token = generateToken({
@@ -59,6 +62,7 @@ function login(req, res) {
       });
     });
   } catch (err) {
+    console.error('[Auth] 登录失败', err);
     res.json({ code: 500, message: err.message });
   }
 }
@@ -66,7 +70,6 @@ function login(req, res) {
 function updateProfile(req, res) {
   try {
     const { nickname, avatarUrl, role, phone } = req.body;
-    const db = getDb();
     const updates = [];
     const values = [];
 
@@ -82,8 +85,8 @@ function updateProfile(req, res) {
     updates.push("updated_at = datetime('now')");
     values.push(req.user.id);
 
-    db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`).run(...values);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+    runSql(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, values);
+    const user = queryOne('SELECT * FROM users WHERE id = ?', [req.user.id]);
 
     const token = generateToken({ id: user.id, openid: user.openid, role: user.role });
 
@@ -103,26 +106,26 @@ function updateProfile(req, res) {
       },
     });
   } catch (err) {
+    console.error('[Auth] 更新资料失败', err);
     res.json({ code: 500, message: err.message });
   }
 }
 
 function getUserInfo(req, res) {
   try {
-    const db = getDb();
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+    const user = queryOne('SELECT * FROM users WHERE id = ?', [req.user.id]);
     if (!user) {
       return res.json({ code: 404, message: '用户不存在' });
     }
 
-    const totalCheckins = db.prepare('SELECT COUNT(*) as cnt FROM checkins WHERE user_id = ?').get(user.id).cnt;
-    const booksFinished = db.prepare("SELECT COUNT(*) as cnt FROM books WHERE user_id = ? AND status = 'finished'").get(user.id).cnt;
-    const badges = db.prepare(`
+    const totalCheckins = queryOne('SELECT COUNT(*) as cnt FROM checkins WHERE user_id = ?', [user.id]).cnt;
+    const booksFinished = queryOne("SELECT COUNT(*) as cnt FROM books WHERE user_id = ? AND status = 'finished'", [user.id]).cnt;
+    const badges = queryAll(`
       SELECT b.*, ub.earned_at FROM user_badges ub
       JOIN badges b ON ub.badge_id = b.id
       WHERE ub.user_id = ?
       ORDER BY ub.earned_at DESC
-    `).all(user.id);
+    `, [user.id]);
 
     let streakDays = 0;
     const today = new Date().toISOString().split('T')[0];
@@ -130,7 +133,7 @@ function getUserInfo(req, res) {
       const date = new Date();
       date.setDate(date.getDate() - i);
       const dateStr = date.toISOString().split('T')[0];
-      const exists = db.prepare('SELECT 1 FROM checkins WHERE user_id = ? AND checkin_date = ?').get(user.id, dateStr);
+      const exists = queryOne('SELECT 1 as ok FROM checkins WHERE user_id = ? AND checkin_date = ?', [user.id, dateStr]);
       if (exists) {
         streakDays++;
       } else if (dateStr !== today) {
@@ -159,6 +162,7 @@ function getUserInfo(req, res) {
       },
     });
   } catch (err) {
+    console.error('[Auth] 获取用户信息失败', err);
     res.json({ code: 500, message: err.message });
   }
 }
@@ -174,7 +178,7 @@ function getLevelConfig(exp) {
     { level: 7, name: '阅读宗师', minExp: 2200, nextExp: 3000 },
     { level: 8, name: '阅读传奇', minExp: 3000, nextExp: 4000 },
     { level: 9, name: '阅读圣者', minExp: 4000, nextExp: 5500 },
-    { level: 10, name: '阅读之神', minExp: 5500, nextExp: Infinity },
+    { level: 10, name: '阅读之神', minExp: 5500, nextExp: 999999 },
   ];
 
   let current = levels[0];

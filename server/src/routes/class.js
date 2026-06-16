@@ -1,21 +1,20 @@
-const { getDb } = require('../database');
-const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+const { queryAll, queryOne, runSql } = require('../database');
 
 function createClass(req, res) {
   try {
     const { name, grade, description } = req.body;
     if (!name) return res.json({ code: 400, message: '请填写班级名称' });
 
-    const db = getDb();
     const inviteCode = generateInviteCode();
-    const result = db.prepare(
-      'INSERT INTO classes (name, invite_code, teacher_id, grade, description) VALUES (?, ?, ?, ?, ?)'
-    ).run(name, inviteCode, req.user.id, grade || '', description || '');
+    const result = runSql(
+      'INSERT INTO classes (name, invite_code, teacher_id, grade, description) VALUES (?, ?, ?, ?, ?)',
+      [name, inviteCode, req.user.id, grade || '', description || '']
+    );
 
-    db.prepare('INSERT INTO class_members (class_id, user_id, role) VALUES (?, ?, \'teacher\')')
-      .run(result.lastInsertRowid, req.user.id);
+    runSql("INSERT INTO class_members (class_id, user_id, role) VALUES (?, ?, 'teacher')",
+      [result.lastInsertRowid, req.user.id]);
 
-    const cls = db.prepare('SELECT * FROM classes WHERE id = ?').get(result.lastInsertRowid);
+    const cls = queryOne('SELECT * FROM classes WHERE id = ?', [result.lastInsertRowid]);
     res.json({ code: 0, data: cls });
   } catch (err) {
     res.json({ code: 500, message: err.message });
@@ -27,16 +26,14 @@ function joinClass(req, res) {
     const { inviteCode } = req.body;
     if (!inviteCode) return res.json({ code: 400, message: '请填写邀请码' });
 
-    const db = getDb();
-    const cls = db.prepare('SELECT * FROM classes WHERE invite_code = ?').get(inviteCode);
+    const cls = queryOne('SELECT * FROM classes WHERE invite_code = ?', [inviteCode]);
     if (!cls) return res.json({ code: 404, message: '班级不存在' });
 
-    const existing = db.prepare('SELECT 1 FROM class_members WHERE class_id = ? AND user_id = ?').get(cls.id, req.user.id);
+    const existing = queryOne('SELECT 1 as ok FROM class_members WHERE class_id = ? AND user_id = ?', [cls.id, req.user.id]);
     if (existing) return res.json({ code: 400, message: '已加入该班级' });
 
-    db.prepare('INSERT INTO class_members (class_id, user_id, role) VALUES (?, ?, \'student\')')
-      .run(cls.id, req.user.id);
-    db.prepare('UPDATE users SET class_id = ? WHERE id = ?').run(cls.id, req.user.id);
+    runSql("INSERT INTO class_members (class_id, user_id, role) VALUES (?, ?, 'student')", [cls.id, req.user.id]);
+    runSql('UPDATE users SET class_id = ? WHERE id = ?', [cls.id, req.user.id]);
 
     res.json({ code: 0, data: { classId: cls.id, name: cls.name } });
   } catch (err) {
@@ -47,15 +44,13 @@ function joinClass(req, res) {
 function getClassMembers(req, res) {
   try {
     const { classId } = req.params;
-    const db = getDb();
-
-    const members = db.prepare(`
+    const members = queryAll(`
       SELECT u.id, u.nickname, u.avatar_url, u.role, cm.role as class_role, cm.joined_at
       FROM class_members cm
       JOIN users u ON cm.user_id = u.id
       WHERE cm.class_id = ?
       ORDER BY cm.role, cm.joined_at
-    `).all(classId);
+    `, [classId]);
 
     res.json({ code: 0, data: members });
   } catch (err) {
@@ -66,9 +61,9 @@ function getClassMembers(req, res) {
 function getLeaderboard(req, res) {
   try {
     const { classId, type } = req.params;
-    const db = getDb();
 
     let dateCondition = '';
+    const params = [classId];
     if (type === 'weekly') {
       const weekStart = new Date();
       weekStart.setDate(weekStart.getDate() - weekStart.getDay());
@@ -78,7 +73,7 @@ function getLeaderboard(req, res) {
       dateCondition = `AND c.checkin_date >= '${monthStart}'`;
     }
 
-    const leaderboard = db.prepare(`
+    const leaderboard = queryAll(`
       SELECT u.id, u.nickname, u.avatar_url, COUNT(c.id) as checkin_count,
              SUM(c.end_page - c.start_page) as total_pages,
              SUM(c.duration) as total_duration
@@ -89,7 +84,7 @@ function getLeaderboard(req, res) {
       GROUP BY u.id
       ORDER BY checkin_count DESC, total_pages DESC
       LIMIT 50
-    `).all(classId);
+    `, params);
 
     res.json({ code: 0, data: leaderboard });
   } catch (err) {
@@ -99,15 +94,14 @@ function getLeaderboard(req, res) {
 
 function getMyClasses(req, res) {
   try {
-    const db = getDb();
-    const classes = db.prepare(`
+    const classes = queryAll(`
       SELECT c.*, cm.role as my_role,
         (SELECT COUNT(*) FROM class_members WHERE class_id = c.id) as member_count
       FROM class_members cm
       JOIN classes c ON cm.class_id = c.id
       WHERE cm.user_id = ?
       ORDER BY c.created_at DESC
-    `).all(req.user.id);
+    `, [req.user.id]);
 
     res.json({ code: 0, data: classes });
   } catch (err) {

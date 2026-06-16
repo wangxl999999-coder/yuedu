@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const { initDb } = require('./database');
 const { authMiddleware, roleMiddleware } = require('./middleware/auth');
 const { login, updateProfile, getUserInfo } = require('./routes/auth');
 const { createCheckin, getCheckinCalendar, getCheckinStats, makeupCheckin } = require('./routes/checkin');
@@ -90,8 +91,19 @@ app.get('/api/health', (req, res) => {
   res.json({ code: 0, message: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.listen(PORT, () => {
-  console.log(`阅读打卡后端服务已启动: http://localhost:${PORT}`);
-});
+async function start() {
+  try {
+    await initDb();
+    console.log('[DB] 数据库初始化完成');
+    app.listen(PORT, () => {
+      console.log(`阅读打卡后端服务已启动: http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error('[DB] 数据库初始化失败', err);
+    process.exit(1);
+  }
+}
+
+start();
 
 module.exports = app;
